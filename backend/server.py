@@ -11,10 +11,10 @@ import uuid
 from datetime import datetime, timezone
 
 from models import TranscriptionResult, TranscriptSegment, ShorthandOutput
-from asr_engine import ASREngine
+from groq_asr_engine import GroqASREngine
 from diarization_engine import DiarizationEngine
-from classifier_engine import ClassifierEngine
-from shorthand_engine_v4 import ShorthandEngineV4
+from groq_classifier import GroqClassifier
+from free_shorthand_engine import FreeShorthandEngine
 from speaker_identifier import SpeakerIdentifier
 
 ROOT_DIR = Path(__file__).parent
@@ -29,11 +29,11 @@ db = client[os.environ['DB_NAME']]
 TEMP_AUDIO_DIR = ROOT_DIR / "temp_audio"
 TEMP_AUDIO_DIR.mkdir(exist_ok=True)
 
-# Initialize engines
-asr_engine = ASREngine()
+# Initialize FREE engines (Groq-powered)
+asr_engine = GroqASREngine()
 diarization_engine = DiarizationEngine()
-classifier_engine = ClassifierEngine()
-shorthand_engine = ShorthandEngineV4()
+classifier_engine = GroqClassifier()
+shorthand_engine = FreeShorthandEngine()
 speaker_identifier = SpeakerIdentifier()
 
 # Create the main app
