@@ -14,7 +14,8 @@ from models import TranscriptionResult, TranscriptSegment, ShorthandOutput
 from asr_engine import ASREngine
 from diarization_engine import DiarizationEngine
 from classifier_engine import ClassifierEngine
-from shorthand_engine import ShorthandEngine
+from shorthand_engine_v2 import ShorthandEngineV2
+from speaker_identifier import SpeakerIdentifier
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -32,7 +33,8 @@ TEMP_AUDIO_DIR.mkdir(exist_ok=True)
 asr_engine = ASREngine()
 diarization_engine = DiarizationEngine()
 classifier_engine = ClassifierEngine()
-shorthand_engine = ShorthandEngine()
+shorthand_engine = ShorthandEngineV2()
+speaker_identifier = SpeakerIdentifier()
 
 # Create the main app
 app = FastAPI(title="LexiScript Stenography API")
@@ -114,16 +116,28 @@ async def transcribe_audio(audio: UploadFile = File(...)):
         logger.info("Classifying speaker roles...")
         speaker_roles = await classifier_engine.classify_speaker_roles(speaker_segments, domain)
         
-        # Step 5: Generate shorthand for each segment
+        # Step 4.5: Extract actual speaker names for Parliamentary/Courtroom
+        logger.info("Identifying speaker names...")
+        if "Parliamentary" in domain or "Courtroom" in domain:
+            speaker_names = await speaker_identifier.assign_names_to_speakers(
+                speaker_segments, speaker_roles, domain
+            )
+        else:
+            speaker_names = speaker_roles
+        
+        # Step 5: Generate shorthand for each segment (async for Pitman)
         logger.info("Generating shorthand...")
         transcript_segments = []
         
         for segment in speaker_segments:
-            shorthand = shorthand_engine.generate_shorthand(segment['text'])
+            shorthand = await shorthand_engine.generate_shorthand(segment['text'])
+            
+            # Get speaker display name (name if available, otherwise role)
+            speaker_display = speaker_names.get(segment['speaker_id'], speaker_roles.get(segment['speaker_id'], "Participant"))
             
             transcript_seg = TranscriptSegment(
                 speaker_id=segment['speaker_id'],
-                role=speaker_roles.get(segment['speaker_id'], "Participant"),
+                role=speaker_display,  # This now contains name or role
                 text=segment['text'],
                 start_time=segment['start_time'],
                 end_time=segment['end_time'],
