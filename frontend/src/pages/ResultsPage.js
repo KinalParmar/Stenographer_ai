@@ -183,91 +183,143 @@ export const ResultsPage = () => {
           </div>
 
           <div className="space-y-6" data-testid="transcript-segments">
-            {transcription.transcript.map((segment, index) => (
-              <div
-                key={index}
-                data-testid={`transcript-segment-${index}`}
-                className="transcript-segment p-6 border border-border rounded-sm"
-              >
-                {/* Speaker Info */}
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center">
-                      <User className="w-5 h-5 text-muted-foreground" />
-                    </div>
-                    <div>
-                      <div className="font-medium text-sm">{segment.speaker_id}</div>
-                      <Badge variant="outline" className="mt-1">
-                        {segment.role}
-                      </Badge>
-                    </div>
-                  </div>
-                  <div className="text-xs text-muted-foreground font-mono">
-                    {formatTime(segment.start_time)} - {formatTime(segment.end_time)}
-                  </div>
-                </div>
-
-                <Separator className="mb-4" />
-
-                {/* Text Content */}
-                {activeView === 'standard' && (
-                  <div className="text-lg font-mono leading-loose text-foreground" data-testid="segment-text">
-                    {segment.text}
-                  </div>
-                )}
-
-                {activeView === 'pitman' && (
-                  <div className="space-y-3">
-                    <div className="text-sm text-muted-foreground">Original:</div>
-                    <div className="text-base leading-relaxed text-foreground/70">
-                      {segment.text}
-                    </div>
-                    <div className="text-sm text-muted-foreground mt-4">Pitman Shorthand:</div>
-                    {segment.shorthand?.pitman?.includes('Visual representation:') ? (
-                      <div className="space-y-2">
-                        <div className="text-sm text-muted-foreground">
-                          Visual Pitman shorthand available:
+            {transcription.format_style === 'script' ? (
+              // Script format for Courtroom/Parliamentary
+              <div className="bg-card border border-border rounded-sm p-8">
+                <div className="space-y-8">
+                  {transcription.transcript.map((segment, index) => (
+                    <div key={index} data-testid={`transcript-segment-${index}`} className="space-y-2">
+                      {/* Speaker name in UPPERCASE like movie scripts */}
+                      <div className="font-bold text-base uppercase tracking-wide">
+                        {segment.speaker_label}
+                      </div>
+                      
+                      {/* Dialogue */}
+                      {activeView === 'standard' && (
+                        <div className="text-base leading-relaxed pl-4 border-l-2 border-muted">
+                          {segment.text}
                         </div>
-                        <a
-                          href={segment.shorthand.pitman.split('Visual representation: ')[1]}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-sm hover:bg-primary/90 transition-colors"
-                          data-testid="pitman-visual-link"
-                        >
-                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                          </svg>
-                          View Actual Pitman Shorthand
-                        </a>
-                        <iframe
-                          src={segment.shorthand.pitman.split('Visual representation: ')[1]}
-                          className="w-full h-48 border border-border rounded-sm mt-2"
-                          title="Pitman Shorthand Visual"
-                        />
+                      )}
+                      
+                      {activeView === 'pitman' && (
+                        <div className="pl-4">
+                          {segment.shorthand?.pitman?.includes('Visual representation:') ? (
+                            <div className="space-y-2">
+                              <a
+                                href={segment.shorthand.pitman.split('Visual representation: ')[1]}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-2 px-3 py-1.5 text-sm bg-primary text-primary-foreground rounded-sm hover:bg-primary/90"
+                                data-testid="pitman-visual-link"
+                              >
+                                View Pitman Shorthand →
+                              </a>
+                            </div>
+                          ) : (
+                            <div className="text-sm font-mono text-primary">{segment.shorthand?.pitman}</div>
+                          )}
+                        </div>
+                      )}
+                      
+                      {activeView === 'gregg' && (
+                        <div className="text-base font-mono leading-relaxed pl-4 border-l-2 border-primary text-primary">
+                          {segment.shorthand?.gregg || 'N/A'}
+                        </div>
+                      )}
+                      
+                      {/* Timestamp */}
+                      <div className="text-xs text-muted-foreground pl-4">
+                        [{formatTime(segment.start_time)} - {formatTime(segment.end_time)}]
                       </div>
-                    ) : (
-                      <div className="text-lg font-mono leading-loose text-primary font-medium" data-testid="segment-pitman">
-                        {segment.shorthand?.pitman || 'N/A'}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              // Standard format with cards
+              transcription.transcript.map((segment, index) => (
+                <div
+                  key={index}
+                  data-testid={`transcript-segment-${index}`}
+                  className="transcript-segment p-6 border border-border rounded-sm"
+                >
+                  {/* Speaker Info */}
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center">
+                        <User className="w-5 h-5 text-muted-foreground" />
                       </div>
-                    )}
+                      <div>
+                        <div className="font-medium text-sm">{segment.speaker_label || segment.speaker_id}</div>
+                        <Badge variant="outline" className="mt-1">
+                          {segment.role}
+                        </Badge>
+                      </div>
+                    </div>
+                    <div className="text-xs text-muted-foreground font-mono">
+                      {formatTime(segment.start_time)} - {formatTime(segment.end_time)}
+                    </div>
                   </div>
-                )}
 
-                {activeView === 'gregg' && (
-                  <div className="space-y-3">
-                    <div className="text-sm text-muted-foreground">Original:</div>
-                    <div className="text-base leading-relaxed text-foreground/70">
+                  <Separator className="mb-4" />
+
+                  {/* Text Content */}
+                  {activeView === 'standard' && (
+                    <div className="text-lg font-mono leading-loose text-foreground" data-testid="segment-text">
                       {segment.text}
                     </div>
-                    <div className="text-sm text-muted-foreground mt-4">Gregg Shorthand:</div>
-                    <div className="text-xl font-mono leading-loose text-primary font-semibold" data-testid="segment-gregg">
-                      {segment.shorthand?.gregg || 'N/A'}
+                  )}
+
+                  {activeView === 'pitman' && (
+                    <div className="space-y-3">
+                      <div className="text-sm text-muted-foreground">Original:</div>
+                      <div className="text-base leading-relaxed text-foreground/70">
+                        {segment.text}
+                      </div>
+                      <div className="text-sm text-muted-foreground mt-4">Pitman Shorthand:</div>
+                      {segment.shorthand?.pitman?.includes('Visual representation:') ? (
+                        <div className="space-y-2">
+                          <a
+                            href={segment.shorthand.pitman.split('Visual representation: ')[1]}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-sm hover:bg-primary/90 transition-colors"
+                            data-testid="pitman-visual-link"
+                          >
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                            </svg>
+                            View Actual Pitman Shorthand
+                          </a>
+                          <iframe
+                            src={segment.shorthand.pitman.split('Visual representation: ')[1]}
+                            className="w-full h-48 border border-border rounded-sm mt-2"
+                            title="Pitman Shorthand Visual"
+                          />
+                        </div>
+                      ) : (
+                        <div className="text-lg font-mono leading-loose text-primary font-medium" data-testid="segment-pitman">
+                          {segment.shorthand?.pitman || 'N/A'}
+                        </div>
+                      )}
                     </div>
-                  </div>
-                )}
-              </div>
-            ))}
+                  )}
+
+                  {activeView === 'gregg' && (
+                    <div className="space-y-3">
+                      <div className="text-sm text-muted-foreground">Original:</div>
+                      <div className="text-base leading-relaxed text-foreground/70">
+                        {segment.text}
+                      </div>
+                      <div className="text-sm text-muted-foreground mt-4">Gregg Shorthand:</div>
+                      <div className="text-xl font-mono leading-loose text-primary font-semibold" data-testid="segment-gregg">
+                        {segment.shorthand?.gregg || 'N/A'}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ))
+            )}
           </div>
         </Card>
       </div>

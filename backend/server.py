@@ -51,7 +51,7 @@ logger = logging.getLogger(__name__)
 
 @api_router.get("/")
 async def root():
-    return {"message": "LexiScript API - AI Stenography System", "version": "1.0.0"}
+    return {"message": "LexiScript API - AI Stenography System", "version": "1.2.0"}
 
 @api_router.get("/health")
 async def health_check():
@@ -65,11 +65,14 @@ async def transcribe_audio(audio: UploadFile = File(...)):
     Steps:
     1. Save uploaded audio
     2. Transcribe using Whisper
-    3. Detect speakers
+    3. Detect speakers (voice-based)
     4. Classify domain and roles
-    5. Generate shorthand
-    6. Save to database
-    7. Return structured result
+    5. Extract names (if available)
+    6. Generate speaker labels (Name > Role > Person X)
+    7. Generate shorthand
+    8. Format as script
+    9. Save to database
+    10. Return structured result
     """
     try:
         logger.info(f"Received audio file: {audio.filename}")
@@ -95,7 +98,20 @@ async def transcribe_audio(audio: UploadFile = File(...)):
         
         # Step 1: Transcribe audio
         logger.info("Starting transcription...")
-        transcription = await asr_engine.transcribe_audio(str(audio_path))
+        try:
+            transcription = await asr_engine.transcribe_audio(str(audio_path))
+        except Exception as e:
+            error_msg = str(e)
+            if "budget" in error_msg.lower() or "exceeded" in error_msg.lower():
+                raise HTTPException(
+                    status_code=402,
+                    detail="API budget exceeded. Please add balance to your Emergent LLM key. Go to Profile → Universal Key → Add Balance."
+                )
+            else:
+                raise HTTPException(
+                    status_code=500,
+                    detail=f"Transcription failed: {error_msg}"
+                )
         
         full_text = transcription['text']
         language = transcription['language']
@@ -104,8 +120,8 @@ async def transcribe_audio(audio: UploadFile = File(...)):
         # Calculate audio duration
         audio_duration = segments[-1]['end'] if segments else 0
         
-        # Step 2: Detect speakers
-        logger.info("Detecting speakers...")
+        # Step 2: Detect speakers (voice-based diarization)
+        logger.info("Detecting speakers based on voice...")
         speaker_segments = diarization_engine.detect_speakers(segments)
         
         # Step 3: Classify domain
@@ -116,28 +132,32 @@ async def transcribe_audio(audio: UploadFile = File(...)):
         logger.info("Classifying speaker roles...")
         speaker_roles = await classifier_engine.classify_speaker_roles(speaker_segments, domain)
         
-        # Step 4.5: Extract actual speaker names for Parliamentary/Courtroom
-        logger.info("Identifying speaker names...")
-        if "Parliamentary" in domain or "Courtroom" in domain:
-            speaker_names = await speaker_identifier.assign_names_to_speakers(
-                speaker_segments, speaker_roles, domain
-            )
-        else:
-            speaker_names = speaker_roles
+        # Step 5: Generate speaker labels (Name > Role > Person X)
+        logger.info("Generating speaker labels for script format...")
+        speaker_labels = await speaker_identifier.assign_names_to_speakers(
+            speaker_segments, speaker_roles, domain
+        )
         
-        # Step 5: Generate shorthand for each segment (async for Pitman)
+        # Determine format style
+        format_style = "script" if "Courtroom" in domain or "Parliamentary" in domain else "standard"
+        
+        # Step 6: Generate shorthand for each segment
         logger.info("Generating shorthand...")
         transcript_segments = []
         
         for segment in speaker_segments:
             shorthand = await shorthand_engine.generate_shorthand(segment['text'])
             
-            # Get speaker display name (name if available, otherwise role)
-            speaker_display = speaker_names.get(segment['speaker_id'], speaker_roles.get(segment['speaker_id'], "Participant"))
+            # Get speaker display label
+            speaker_label = speaker_labels.get(
+                segment['speaker_id'], 
+                f"Speaker {segment['speaker_id'].split('_')[-1]}"
+            )
             
             transcript_seg = TranscriptSegment(
                 speaker_id=segment['speaker_id'],
-                role=speaker_display,  # This now contains name or role
+                speaker_label=speaker_label,  # Name, Role, or Person X
+                role=speaker_roles.get(segment['speaker_id'], "Unknown"),
                 text=segment['text'],
                 start_time=segment['start_time'],
                 end_time=segment['end_time'],
@@ -145,17 +165,18 @@ async def transcribe_audio(audio: UploadFile = File(...)):
             )
             transcript_segments.append(transcript_seg)
         
-        # Step 6: Create result object
+        # Step 7: Create result object
         result = TranscriptionResult(
             id=file_id,
             detected_domain=domain,
             detected_language=language,
             transcript=transcript_segments,
             audio_duration=audio_duration,
+            format_style=format_style,
             created_at=datetime.now(timezone.utc)
         )
         
-        # Step 7: Save to MongoDB
+        # Step 8: Save to MongoDB
         logger.info("Saving to database...")
         doc = result.model_dump()
         doc['created_at'] = doc['created_at'].isoformat()

@@ -43,7 +43,7 @@ For Courtroom Discussions, look for:
 - Judge names
 - Lawyer names  
 - Witness names
-- References to "Your Honor", "Counsel", etc.
+- References to "Your Honor", "Counselor", etc.
 
 Return ONLY a JSON object mapping speaker identifiers to names:
 {{
@@ -77,73 +77,57 @@ If no specific names are mentioned, return: {{"names_found": [], "context": "No 
             logger.error(f"Name extraction failed: {str(e)}")
             return []
     
+    def generate_speaker_labels(self, speaker_segments, roles, domain: str, extracted_names: list = None):
+        """
+        Generate speaker labels for script format
+        Priority: Name > Role > Person 1/2/3
+        """
+        speaker_labels = {}
+        speaker_counter = 1
+        
+        # Get unique speakers
+        unique_speakers = []
+        for seg in speaker_segments:
+            if seg['speaker_id'] not in unique_speakers:
+                unique_speakers.append(seg['speaker_id'])
+        
+        # Assign labels
+        for speaker_id in unique_speakers:
+            role = roles.get(speaker_id, "Unknown")
+            
+            # Try to match with extracted names
+            if extracted_names and len(extracted_names) >= speaker_counter:
+                # Use extracted name
+                speaker_labels[speaker_id] = extracted_names[speaker_counter - 1]
+            elif role and role != "Unknown" and role != "Participant":
+                # Use role
+                speaker_labels[speaker_id] = role
+            else:
+                # Use Person 1, Person 2, etc.
+                speaker_labels[speaker_id] = f"Person {speaker_counter}"
+            
+            speaker_counter += 1
+        
+        return speaker_labels
+    
     async def assign_names_to_speakers(self, speaker_segments, roles, domain: str):
         """
         Match extracted names to speaker IDs based on role and context
+        For script format, prioritize: Name > Role > Person X
         """
         try:
             # Extract names from dialogue
             names = await self.extract_speaker_names(speaker_segments, domain)
             
-            if not names:
-                # No names found, return roles only
-                return roles
+            # Generate labels (will use names, roles, or Person X)
+            speaker_labels = self.generate_speaker_labels(
+                speaker_segments, roles, domain, names
+            )
             
-            # Create mapping of speaker_id to name
-            speaker_names = {}
-            
-            # Use GPT to intelligently match names to speakers
-            speakers_info = []
-            for seg in speaker_segments[:5]:  # First 5 speakers
-                speaker_id = seg['speaker_id']
-                if speaker_id not in speakers_info:
-                    speakers_info.append({
-                        'id': speaker_id,
-                        'role': roles.get(speaker_id, 'Unknown'),
-                        'sample_text': seg['text'][:200]
-                    })
-            
-            speakers_list = "\n".join([f"- {s['id']} ({s['role']}): {s['sample_text']}" for s in speakers_info[:3]])
-            
-            prompt = f"""Context: {domain}
-
-Extracted names: {', '.join(names)}
-
-Speakers and their dialogue samples:
-{speakers_list}
-
-Task: Match each speaker ID to their most likely name from the extracted names list.
-Consider:
-1. Role match (e.g., if role is "Judge", match to judge's name)
-2. Context from dialogue
-3. Parliamentary protocol (e.g., Speaker addresses members by name)
-
-Return ONLY a JSON object:
-{{
-  "Speaker_0": "Name or Role",
-  "Speaker_1": "Name or Role"
-}}
-
-Use the role as fallback if name can't be determined."""
-            
-            chat = LlmChat(
-                api_key=self.api_key,
-                session_id=str(uuid.uuid4()),
-                system_message="You are a name-matching expert."
-            ).with_model("openai", "gpt-5.2")
-            
-            user_message = UserMessage(text=prompt)
-            response = await chat.send_message(user_message)
-            
-            import json
-            try:
-                speaker_names = json.loads(response.strip())
-                logger.info(f"Matched speaker names: {speaker_names}")
-                return speaker_names
-            except:
-                logger.warning("Failed to parse speaker name matching, using roles")
-                return roles
+            logger.info(f"Speaker labels: {speaker_labels}")
+            return speaker_labels
                 
         except Exception as e:
             logger.error(f"Name assignment failed: {str(e)}")
-            return roles
+            # Fallback to Person 1, Person 2, etc.
+            return self.generate_speaker_labels(speaker_segments, roles, domain, None)
