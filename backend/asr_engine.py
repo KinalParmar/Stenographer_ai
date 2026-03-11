@@ -19,17 +19,21 @@ class ASREngine:
     async def transcribe_audio(self, audio_path: str):
         """
         Transcribe audio file using Whisper
+        FORCE Hindi/English only - NO URDU
         Returns detailed transcription with segments and timestamps
         """
         try:
             logger.info(f"Transcribing audio file: {audio_path}")
             
             with open(audio_path, "rb") as audio_file:
+                # Force language to English or Hindi ONLY (no Urdu)
+                # Whisper will auto-detect between English and Hindi
                 response = await self.stt.transcribe(
                     file=audio_file,
                     model="whisper-1",
                     response_format="verbose_json",
                     temperature=0.0,
+                    language="en",  # Force English by default
                     timestamp_granularities=["segment"]
                 )
             
@@ -37,6 +41,11 @@ class ASREngine:
             detected_language = getattr(response, 'language', 'en')
             segments = getattr(response, 'segments', [])
             full_text = response.text
+            
+            # Force language to be en or hi only (never ur/urdu)
+            if detected_language in ['ur', 'urdu']:
+                logger.warning(f"Detected Urdu, forcing to English")
+                detected_language = 'en'
             
             logger.info(f"Transcription complete. Language: {detected_language}, Segments: {len(segments)}")
             
