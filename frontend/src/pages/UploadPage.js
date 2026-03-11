@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
+import { ErrorDisplay } from '@/components/ErrorDisplay';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
@@ -17,6 +18,7 @@ export const UploadPage = () => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [progress, setProgress] = useState(0);
   const [statusMessage, setStatusMessage] = useState('');
+  const [uploadError, setUploadError] = useState(null);
 
   const handleDragOver = useCallback((e) => {
     e.preventDefault();
@@ -114,11 +116,34 @@ export const UploadPage = () => {
 
     } catch (error) {
       console.error('Upload failed:', error);
-      toast.error(error.response?.data?.detail || 'Processing failed. Please try again.');
+      
+      // Store error for display
+      setUploadError(error);
+      
+      // Also show toast for quick notification
+      if (error.response?.status === 402) {
+        toast.error('Budget Exceeded! Add balance to continue.', { duration: 5000 });
+      } else {
+        const errorMessage = error.response?.data?.detail || 'Processing failed';
+        toast.error(errorMessage, { duration: 5000 });
+      }
+      
       setIsProcessing(false);
       setProgress(0);
       setStatusMessage('');
     }
+  };
+
+  const handleRetry = () => {
+    setUploadError(null);
+    if (selectedFile) {
+      handleUpload();
+    }
+  };
+
+  const handleClearError = () => {
+    setUploadError(null);
+    setSelectedFile(null);
   };
 
   return (
@@ -136,6 +161,29 @@ export const UploadPage = () => {
           </p>
           <div className="mt-2 text-sm uppercase tracking-widest text-muted-foreground">
             AI-Powered Court & Parliamentary Documentation
+          </div>
+        </div>
+
+        {/* Info Banner */}
+        <div className="max-w-3xl mx-auto mb-8 p-4 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-sm">
+          <div className="flex items-start gap-3">
+            <svg className="w-5 h-5 text-blue-600 dark:text-blue-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <div className="flex-1 text-sm">
+              <p className="font-medium text-blue-900 dark:text-blue-100 mb-1">API Key Required</p>
+              <p className="text-blue-800 dark:text-blue-200">
+                This service uses OpenAI Whisper for transcription. Ensure your Emergent LLM key has sufficient balance. 
+                <a 
+                  href="https://app.emergent.sh/profile" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="underline font-medium hover:text-blue-600 dark:hover:text-blue-300 ml-1"
+                >
+                  Add balance here →
+                </a>
+              </p>
+            </div>
           </div>
         </div>
 
@@ -223,14 +271,26 @@ export const UploadPage = () => {
             </div>
           )}
 
+          {/* Error Display */}
+          {uploadError && !isProcessing && (
+            <div className="mt-8">
+              <ErrorDisplay 
+                error={uploadError} 
+                onRetry={handleRetry}
+                onClear={handleClearError}
+              />
+            </div>
+          )}
+
           {/* Action Buttons */}
-          {!isProcessing && selectedFile && (
+          {!isProcessing && selectedFile && !uploadError && (
             <div className="mt-8 flex gap-4 justify-center">
               <Button
                 data-testid="clear-file-button"
                 variant="outline"
                 onClick={() => {
                   setSelectedFile(null);
+                  setUploadError(null);
                   toast.info('File cleared');
                 }}
               >
