@@ -11,10 +11,10 @@ import uuid
 from datetime import datetime, timezone
 
 from models import TranscriptionResult, TranscriptSegment, ShorthandOutput
-from groq_asr_engine import GroqASREngine
+from working_asr_engine import WorkingASREngine
 from diarization_engine import DiarizationEngine
-from groq_classifier import GroqClassifier
-from free_shorthand_engine import FreeShorthandEngine
+from working_classifier import WorkingClassifier
+from working_shorthand_engine import WorkingShorthandEngine
 from speaker_identifier import SpeakerIdentifier
 
 ROOT_DIR = Path(__file__).parent
@@ -29,11 +29,11 @@ db = client[os.environ['DB_NAME']]
 TEMP_AUDIO_DIR = ROOT_DIR / "temp_audio"
 TEMP_AUDIO_DIR.mkdir(exist_ok=True)
 
-# Initialize FREE engines (Groq-powered)
-asr_engine = GroqASREngine()
+# Initialize working engines (uses Emergent LLM key)
+asr_engine = WorkingASREngine()
 diarization_engine = DiarizationEngine()
-classifier_engine = GroqClassifier()
-shorthand_engine = FreeShorthandEngine()
+classifier_engine = WorkingClassifier()
+shorthand_engine = WorkingShorthandEngine()
 speaker_identifier = SpeakerIdentifier()
 
 # Create the main app
@@ -51,11 +51,16 @@ logger = logging.getLogger(__name__)
 
 @api_router.get("/")
 async def root():
-    return {"message": "LexiScript API - AI Stenography System", "version": "1.2.0"}
+    return {"message": "LexiScript API - AI Stenography System", "version": "2.0.0", "engine": asr_engine.engine_type}
 
 @api_router.get("/health")
 async def health_check():
-    return {"status": "healthy", "engines": "initialized"}
+    engine_status = {
+        "asr": asr_engine.engine_type,
+        "classifier": classifier_engine.engine_type,
+        "shorthand": shorthand_engine.engine_type
+    }
+    return {"status": "healthy", "engines": engine_status}
 
 @api_router.post("/transcribe", response_model=TranscriptionResult)
 async def transcribe_audio(audio: UploadFile = File(...)):
@@ -64,7 +69,7 @@ async def transcribe_audio(audio: UploadFile = File(...)):
     
     Steps:
     1. Save uploaded audio
-    2. Transcribe using Whisper
+    2. Transcribe using Whisper (Groq FREE or OpenAI)
     3. Detect speakers (voice-based)
     4. Classify domain and roles
     5. Extract names (if available)
@@ -105,7 +110,12 @@ async def transcribe_audio(audio: UploadFile = File(...)):
             if "budget" in error_msg.lower() or "exceeded" in error_msg.lower():
                 raise HTTPException(
                     status_code=402,
-                    detail="API budget exceeded. Please add balance to your Emergent LLM key. Go to Profile → Universal Key → Add Balance."
+                    detail="API budget exceeded. Please add balance to your Emergent LLM key OR get a FREE Groq API key at https://console.groq.com"
+                )
+            elif "invalid" in error_msg.lower() and "key" in error_msg.lower():
+                raise HTTPException(
+                    status_code=401,
+                    detail="Invalid API key. Please get a FREE Groq API key at https://console.groq.com and add to .env as GROQ_API_KEY=gsk_..."
                 )
             else:
                 raise HTTPException(
