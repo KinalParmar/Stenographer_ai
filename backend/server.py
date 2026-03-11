@@ -14,7 +14,7 @@ from models import TranscriptionResult, TranscriptSegment, ShorthandOutput
 from asr_engine import ASREngine
 from diarization_engine import DiarizationEngine
 from classifier_engine import ClassifierEngine
-from shorthand_engine_v2 import ShorthandEngineV2
+from shorthand_engine_v3 import ShorthandEngineV3
 from speaker_identifier import SpeakerIdentifier
 
 ROOT_DIR = Path(__file__).parent
@@ -33,7 +33,7 @@ TEMP_AUDIO_DIR.mkdir(exist_ok=True)
 asr_engine = ASREngine()
 diarization_engine = DiarizationEngine()
 classifier_engine = ClassifierEngine()
-shorthand_engine = ShorthandEngineV2()
+shorthand_engine = ShorthandEngineV3()
 speaker_identifier = SpeakerIdentifier()
 
 # Create the main app

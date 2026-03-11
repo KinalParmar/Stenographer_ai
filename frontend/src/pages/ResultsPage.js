@@ -223,9 +223,34 @@ export const ResultsPage = () => {
                       {segment.text}
                     </div>
                     <div className="text-sm text-muted-foreground mt-4">Pitman Shorthand:</div>
-                    <div className="text-xl font-mono leading-loose text-primary font-semibold" data-testid="segment-pitman">
-                      {segment.shorthand?.pitman || 'N/A'}
-                    </div>
+                    {segment.shorthand?.pitman?.includes('Visual representation:') ? (
+                      <div className="space-y-2">
+                        <div className="text-sm text-muted-foreground">
+                          Visual Pitman shorthand available:
+                        </div>
+                        <a
+                          href={segment.shorthand.pitman.split('Visual representation: ')[1]}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-sm hover:bg-primary/90 transition-colors"
+                          data-testid="pitman-visual-link"
+                        >
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                          </svg>
+                          View Actual Pitman Shorthand
+                        </a>
+                        <iframe
+                          src={segment.shorthand.pitman.split('Visual representation: ')[1]}
+                          className="w-full h-48 border border-border rounded-sm mt-2"
+                          title="Pitman Shorthand Visual"
+                        />
+                      </div>
+                    ) : (
+                      <div className="text-lg font-mono leading-loose text-primary font-medium" data-testid="segment-pitman">
+                        {segment.shorthand?.pitman || 'N/A'}
+                      </div>
+                    )}
                   </div>
                 )}
 
