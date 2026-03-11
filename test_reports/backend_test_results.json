@@ -1,0 +1,125 @@
+{
+  "summary": {
+    "total_tests": 7,
+    "passed_tests": 7,
+    "success_rate": 1.0,
+    "timestamp": "2026-03-11T06:25:44.006042"
+  },
+  "test_results": [
+    {
+      "test": "Health Check",
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2026-03-11T06:25:40.785175",
+      "response_data": {
+        "status": "healthy",
+        "engines": "initialized"
+      }
+    },
+    {
+      "test": "Root Endpoint",
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2026-03-11T06:25:40.930069",
+      "response_data": {
+        "message": "LexiScript API - AI Stenography System",
+        "version": "1.0.0"
+      }
+    },
+    {
+      "test": "Invalid File Type Validation",
+      "success": true,
+      "details": "Status: 400",
+      "timestamp": "2026-03-11T06:25:41.068411",
+      "response_data": {
+        "detail": "Invalid file type. Allowed: .wav, .mp3, .m4a, .mp4, .mpeg, .mpga, .webm"
+      }
+    },
+    {
+      "test": "Transcription No File",
+      "success": true,
+      "details": "Status: 422",
+      "timestamp": "2026-03-11T06:25:41.201494",
+      "response_data": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "audio"
+            ],
+            "msg": "Field required",
+            "input": null,
+            "url": "https://errors.pydantic.dev/2.12/v/missing"
+          }
+        ]
+      }
+    },
+    {
+      "test": "Audio Transcription",
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2026-03-11T06:25:43.793403",
+      "response_data": {
+        "id": "df9226b5-0f7a-49bb-8667-0c520e9b5b9f",
+        "detected_domain": "General Conversation",
+        "detected_language": "english",
+        "transcript": [
+          {
+            "speaker_id": "Speaker_0",
+            "role": "Role: Participant",
+            "text": "BEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE",
+            "start_time": 0.0,
+            "end_time": 2.0,
+            "shorthand": {
+              "pitman": "b",
+              "gregg": "be"
+            }
+          }
+        ],
+        "audio_duration": 2.0,
+        "created_at": "2026-03-11T06:25:43.740215Z"
+      }
+    },
+    {
+      "test": "Get Transcriptions List",
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2026-03-11T06:25:43.904979",
+      "response_data": {
+        "transcriptions": [
+          {
+            "id": "df9226b5-0f7a-49bb-8667-0c520e9b5b9f",
+            "detected_domain": "General Conversation",
+            "detected_language": "english",
+            "transcript": [
+              {
+                "speaker_id": "Speaker_0",
+                "role": "Role: Participant",
+                "text": "BEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE",
+                "start_time": 0.0,
+                "end_time": 2.0,
+                "shorthand": {
+                  "pitman": "b",
+                  "gregg": "be"
+                }
+              }
+            ],
+            "audio_duration": 2.0,
+            "created_at": "2026-03-11T06:25:43.740215+00:00"
+          }
+        ],
+        "count": 1
+      }
+    },
+    {
+      "test": "Get Transcription by ID (404)",
+      "success": true,
+      "details": "Status: 404",
+      "timestamp": "2026-03-11T06:25:44.004435",
+      "response_data": {
+        "detail": "Transcription not found"
+      }
+    }
+  ]
+}
