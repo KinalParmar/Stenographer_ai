@@ -1,0 +1,142 @@
+{
+  "brand_identity": {
+    "name": "LexiScript",
+    "tagline": "Precision Legal Transcription & Stenography",
+    "tone": "Authoritative, Precise, Minimalist, Trustworthy",
+    "archetype": "The High Court Modernist",
+    "aesthetic": "Swiss International Style meets Legal Stationery"
+  },
+  "typography": {
+    "primary_font": "Inter",
+    "secondary_font": "Playfair Display",
+    "mono_font": "JetBrains Mono",
+    "shorthand_font": "Noto Sans Shorthand",
+    "scale": {
+      "h1": "text-4xl md:text-5xl font-serif font-semibold tracking-tight leading-tight",
+      "h2": "text-3xl md:text-4xl font-serif font-medium tracking-tight",
+      "h3": "text-2xl font-serif font-medium tracking-normal",
+      "body": "text-base font-sans leading-relaxed text-zinc-700 dark:text-zinc-300",
+      "caption": "text-sm font-sans text-zinc-500 uppercase tracking-widest",
+      "transcript": "text-lg font-mono leading-loose text-zinc-900 dark:text-zinc-100"
+    }
+  },
+  "colors": {
+    "light": {
+      "background": "#FDFDFD",
+      "foreground": "#09090B",
+      "card": "#FFFFFF",
+      "card_foreground": "#09090B",
+      "popover": "#FFFFFF",
+      "popover_foreground": "#09090B",
+      "primary": "#18181B",
+      "primary_foreground": "#FAFAFA",
+      "secondary": "#F4F4F5",
+      "secondary_foreground": "#18181B",
+      "muted": "#F4F4F5",
+      "muted_foreground": "#71717A",
+      "accent": "#F4F4F5",
+      "accent_foreground": "#18181B",
+      "destructive": "#EF4444",
+      "destructive_foreground": "#FAFAFA",
+      "border": "#E4E4E7",
+      "input": "#E4E4E7",
+      "ring": "#18181B"
+    },
+    "dark": {
+      "background": "#09090B",
+      "foreground": "#FAFAFA",
+      "card": "#09090B",
+      "card_foreground": "#FAFAFA",
+      "popover": "#09090B",
+      "popover_foreground": "#FAFAFA",
+      "primary": "#FAFAFA",
+      "primary_foreground": "#18181B",
+      "secondary": "#27272A",
+      "secondary_foreground": "#FAFAFA",
+      "muted": "#27272A",
+      "muted_foreground": "#A1A1AA",
+      "accent": "#27272A",
+      "accent_foreground": "#FAFAFA",
+      "destructive": "#7F1D1D",
+      "destructive_foreground": "#FAFAFA",
+      "border": "#27272A",
+      "input": "#27272A",
+      "ring": "#D4D4D8"
+    },
+    "semantic": {
+      "legal_blue": "#0F172A",
+      "verdict_gold": "#D97706",
+      "alert_red": "#EF4444",
+      "paper_texture": "url('https://grainy-gradients.vercel.app/noise.svg')"
+    }
+  },
+  "layout_strategy": {
+    "container": "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8",
+    "dashboard_grid": "grid grid-cols-1 md:grid-cols-[280px_1fr] h-screen overflow-hidden",
+    "transcript_view": "grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-8",
+    "spacing": {
+      "section_gap": "gap-12 md:gap-24",
+      "card_padding": "p-6 md:p-8",
+      "component_gap": "gap-4"
+    }
+  },
+  "components": {
+    "buttons": {
+      "primary": "rounded-sm bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm transition-all duration-200 font-medium px-6 py-2.5",
+      "secondary": "rounded-sm border border-input bg-background hover:bg-accent hover:text-accent-foreground transition-all duration-200 font-medium px-6 py-2.5",
+      "ghost": "rounded-sm hover:bg-accent hover:text-accent-foreground transition-all duration-200 px-4 py-2"
+    },
+    "cards": {
+      "default": "rounded-sm border bg-card text-card-foreground shadow-sm",
+      "interactive": "rounded-sm border bg-card text-card-foreground shadow-sm hover:shadow-md transition-shadow duration-200 cursor-pointer",
+      "paper": "rounded-none border-x-0 border-t-0 border-b border-zinc-200 bg-[#FDFDFD] shadow-none"
+    },
+    "inputs": {
+      "default": "flex h-10 w-full rounded-sm border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+    }
+  },
+  "visual_enhancers": {
+    "shadows": {
+      "sm": "shadow-sm",
+      "md": "shadow-md",
+      "lg": "shadow-lg",
+      "paper_lift": "shadow-[0_4px_20px_-2px_rgba(0,0,0,0.08)]"
+    },
+    "borders": {
+      "default": "border border-zinc-200 dark:border-zinc-800",
+      "heavy": "border-2 border-zinc-900 dark:border-zinc-50"
+    },
+    "textures": {
+      "noise": "bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 pointer-events-none fixed inset-0 z-50",
+      "grid": "bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]"
+    }
+  },
+  "image_assets": {
+    "hero_abstract": "https://images.unsplash.com/photo-1741997852940-e2321fddabf2?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2OTF8MHwxfHNlYXJjaHw0fHxhYnN0cmFjdCUyMHNvdW5kd2F2ZSUyMHZpc3VhbGl6YXRpb24lMjBtaW5pbWFsfGVufDB8fHx8MTc3MzIwOTgyNHww&ixlib=rb-4.1.0&q=85",
+    "feature_soundwave": "https://images.unsplash.com/photo-1653082658341-d18280d0c149?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2OTF8MHwxfHNlYXJjaHwzfHxhYnN0cmFjdCUyMHNvdW5kd2F2ZSUyMHZpc3VhbGl6YXRpb24lMjBtaW5pbWFsfGVufDB8fHx8MTc3MzIwOTgyNHww&ixlib=rb-4.1.0&q=85",
+    "minimal_office": "https://images.unsplash.com/photo-1759296844873-e0c694c24284?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2ODh8MHwxfHNlYXJjaHwxfHxtaW5pbWFsaXN0JTIwd2hpdGUlMjBvZmZpY2UlMjBkZXNrJTIwdG9wJTIwdmlld3xlbnwwfHx8fDE3NzMyMDk4MzR8MA&ixlib=rb-4.1.0&q=85"
+  },
+  "instructions_to_main_agent": [
+    "Install 'lucide-react' for icons immediately.",
+    "Install 'clsx' and 'tailwind-merge' for class handling.",
+    "Use 'sonner' for all toast notifications.",
+    "Implement the 'noise' texture overlay in the root layout for a premium feel.",
+    "For the Transcription View, use a split-pane layout (resizable if possible).",
+    "Use 'Playfair Display' for all page headers and hero text to establish authority.",
+    "Use 'JetBrains Mono' for any raw data or stenography symbol display areas.",
+    "Ensure high contrast ratios (APCA preferred) for legal accessibility compliance.",
+    "Dark mode should be 'Midnight Law' (Deep Slate/Zinc) rather than pure black.",
+    "Interactive elements MUST have a distinct hover state (e.g., bg-zinc-100 for light mode rows).",
+    "Add 'data-testid' to all interactive elements."
+  ],
+  "universal_guidelines": [
+    "Do not use generic centered layouts. Use asymmetry.",
+    "Use 2-3x more spacing (padding/margin) than standard.",
+    "Avoid 'Inter' for headings. Use the serif font specified.",
+    "Interactive elements must have micro-interactions (transform, opacity change).",
+    "Do not use gradients for backgrounds unless it's a very subtle noise gradient.",
+    "Shadows should be soft and diffuse, not harsh.",
+    "Borders should be crisp (1px).",
+    "All cards and containers should use the specified 'rounded-sm' radius for a professional look."
+  ]
+}
